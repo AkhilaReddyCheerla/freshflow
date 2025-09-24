@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-image: url(https://i.pinimg.com/736x/e6/7d/af/e67daf68a6e8f6d4a9283cb7d64b098c.jpg); /* Replace with your own image if needed */
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            background-position: center center;
+            background-size: contain; /* ✅ Fixes zooming issue */
+            background-color: #e5f9e0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 128, 0, 0.2);
+            text-align: center;
+            width: 400px;
+        }
+
+        h1 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #388e3c;
+            font-size: 18px;
+            margin-bottom: 25px;
+        }
+
+        button {
+            background-color: #43a047;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+
+        button:hover {
+            background-color: #2e7d32;
+        }
+
+        .quote {
+            font-size: 16px;
+            color: #1b5e20;
+            font-style: italic;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Welcome,</h1>
+        <p>Your Role: {{ role }}</p>
+
+        <div class="quote">🌿 Fresh food, directly from the farm to your home 🌿</div>
+
+        {% if role == 'seller' %}
+            <a href="{{ url_for('upload_product') }}"><button>Upload Product</button></a>
+        {% elif role == 'buyer' %}
+            <a href="{{ url_for('view_products') }}"><button>View Products</button></a>
+        {% endif %}
+
+        <br><br>
+        <a href="{{ url_for('logout') }}"><button>Logout</button></a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Available Products</title>
+</head>
+<body>
+    <h2>Available Products</h2>
+    {% for product in products %}
+        <div style="border: 1px solid black; margin: 10px; padding: 10px;">
+            <h3>{{ product[0] }}</h3>
+            <p>Price (500g): ₹{{ product[1] }}</p>
+            <p>Price (1kg): ₹{{ product[2] }}</p>
+            <p>Price (2kg): ₹{{ product[3] }}</p>
+            <p>Quantity Available: {{ product[4] }}</p>
+            {% if product[5] %}
+                <img src="{{ product[5] }}" alt="Product Image" width="150">
+            {% endif %}
+        </div>
+    {% endfor %}
+
+    <br>
+    <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+</body>
+</html>
+
+

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshFlow Seller Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gradient-to-r from-blue-300 via-green-300 to-purple-300 min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="bg-green-700 text-white py-4 shadow-md">
+        <h1 class="text-center text-3xl font-extrabold">FreshFlow Seller Dashboard</h1>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto py-8 flex flex-col space-y-8">
+        <!-- Product Form -->
+        <section class="bg-white shadow-lg rounded-lg p-6">
+            <h2 class="text-2xl font-bold text-blue-700 mb-4">Add a Product</h2>
+            <form id="productForm" class="space-y-4">
+                <input type="text" id="productName" placeholder="Product Name" class="w-full border border-gray-300 p-3 rounded-lg focus:outline-blue-500" required>
+                <input type="number" id="price500g" placeholder="Price for 500g (₹)" class="w-full border border-gray-300 p-3 rounded-lg focus:outline-blue-500" required>
+                <input type="number" id="price1kg" placeholder="Price for 1kg (₹)" class="w-full border border-gray-300 p-3 rounded-lg focus:outline-blue-500" required>
+                <input type="number" id="price2kg" placeholder="Price for 2kg (₹)" class="w-full border border-gray-300 p-3 rounded-lg focus:outline-blue-500" required>
+                <input type="file" id="productImage" accept="image/*" class="w-full border border-gray-300 p-3 rounded-lg focus:outline-blue-500" required>
+                <button type="submit" class="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700">Add Product</button>
+            </form>
+        </section>
+
+        <!-- Product List -->
+        <section class="bg-white shadow-lg rounded-lg p-6">
+            <h2 class="text-2xl font-bold text-blue-700 mb-4">Your Products</h2>
+            <div id="productList" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </section>
+    </main>
+
+    <script>
+        const productList = document.getElementById('productList');
+        const products = JSON.parse(localStorage.getItem('products')) || [];
+
+        function displayProducts() {
+            productList.innerHTML = '';
+            products.forEach(product => {
+                const div = document.createElement('div');
+                div.className = 'border rounded-lg p-4 shadow-md bg-gray-50';
+                div.innerHTML = `
+                    <img src="${product.image}" alt="${product.name}" class="w-32 h-32 object-cover mx-auto mb-2 rounded-lg">
+                    <p class="text-lg font-bold text-blue-700">${product.name}</p>
+                    <p class="text-sm text-gray-700">500g: ₹${product.price500g}</p>
+                    <p class="text-sm text-gray-700">1kg: ₹${product.price1kg}</p>
+                    <p class="text-sm text-gray-700">2kg: ₹${product.price2kg}</p>
+                `;
+                productList.appendChild(div);
+            });
+        }
+
+        displayProducts();
+
+        document.getElementById('productForm').addEventListener('submit', function (event) {
+            event.preventDefault();
+            const productName = document.getElementById('productName').value.trim();
+            const price500g = document.getElementById('price500g').value.trim();
+            const price1kg = document.getElementById('price1kg').value.trim();
+            const price2kg = document.getElementById('price2kg').value.trim();
+            const productImage = document.getElementById('productImage').files[0];
+
+            if (!productName || !price500g || !price1kg || !price2kg || !productImage) {
+                alert('Please fill all fields!');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function () {
+                products.push({
+                    name: productName,
+                    price500g: parseFloat(price500g), // Convert to number
+                    price1kg: parseFloat(price1kg),
+                    price2kg: parseFloat(price2kg),
+                    image: reader.result // Store image as a base64 string
+                });
+                localStorage.setItem('products', JSON.stringify(products));
+                displayProducts();
+                alert('Product added successfully!');
+                document.getElementById('productForm').reset();
+            };
+            reader.readAsDataURL(productImage);
+        });
+    </script>
+</body>
+</html>
+
+
+
+ 
+
+

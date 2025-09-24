@@ -1,0 +1,15 @@
+document.getElementById('registerForm').addEventListener('submit', function(event) {
+    event.preventDefault();
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    const role = document.getElementById('role').value;
+
+    if (!email || !password) {
+        alert('Please fill out all fields!');
+        return;
+    }
+
+    // Simulated registration logic
+    alert(`Account created successfully as a ${role}!\nEmail: ${email}`);
+    window.location.href = "login.html";
+});

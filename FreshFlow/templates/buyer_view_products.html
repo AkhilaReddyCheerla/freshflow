@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FreshFlow | Buyer</title>
+    <style>
+        body { font-family: Arial; background: #f4f6f7; padding: 20px; }
+        .search-bar { margin-bottom: 20px; }
+        .product, .cart-item {
+            border: 1px solid #ccc; padding: 12px; margin: 10px; border-radius: 8px;
+            display: inline-block; vertical-align: top; width: 260px; background: #fff;
+        }
+        .product img { width: 100%; height: 160px; object-fit: contain; }
+        .cart-container { background: #e9f7ef; padding: 15px; margin-top: 30px; }
+    </style>
+</head>
+<body>
+
+    <h1>🛒 Available Products</h1>
+
+    <input type="text" id="searchBox" class="search-bar" placeholder="🔍 Search products..." onkeyup="filterProducts()" style="padding: 10px; width: 300px;">
+
+    <div id="productContainer">
+        {% for product in products %}
+            <div class="product" data-name="{{ product.product_name | lower }}">
+                <img src="{{ url_for('static', filename=product.image_url) }}" alt="{{ product.product_name }}">
+                <h3>{{ product.product_name }}</h3>
+                <p>500g: ₹{{ product.price_500g }}</p>
+                <p>1kg: ₹{{ product.price_1kg }}</p>
+                <p>2kg: ₹{{ product.price_2kg }}</p>
+                <label>Choose Weight:
+                    <select id="weight-{{ product.id }}">
+                        <option value="0.5" data-price="{{ product.price_500g }}">500g</option>
+                        <option value="1" data-price="{{ product.price_1kg }}">1kg</option>
+                        <option value="2" data-price="{{ product.price_2kg }}">2kg</option>
+                    </select>
+                </label>
+                <br><br>
+                <label>Quantity: <input type="number" id="qty-{{ product.id }}" value="1" min="1"></label>
+                <br><br>
+                <button onclick="addToCart({{ product.id }}, '{{ product.product_name }}')">Add to Cart</button>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="cart-container">
+        <h2>🧺 Your Cart</h2>
+        <div id="cartList"></div>
+        <p><strong>Total:</strong> ₹<span id="totalAmount">0</span></p>
+
+        <h3>📍 Delivery Address:</h3>
+        <textarea id="buyerAddress" rows="3" style="width: 100%;" placeholder="Enter your address here..."></textarea>
+        <br><br>
+        <button onclick="placeOrder()">Place Order</button>
+    </div>
+
+<script>
+    let cart = [];
+
+    function filterProducts() {
+        const query = document.getElementById('searchBox').value.toLowerCase();
+        const products = document.querySelectorAll('.product');
+        products.forEach(p => {
+            const name = p.getAttribute('data-name');
+            p.style.display = name.includes(query) ? 'inline-block' : 'none';
+        });
+    }
+
+    function addToCart(id, name) {
+        const qty = parseInt(document.getElementById('qty-' + id).value);
+        const weightSelect = document.getElementById('weight-' + id);
+        const weight = parseFloat(weightSelect.value);
+        const price = parseFloat(weightSelect.selectedOptions[0].getAttribute('data-price'));
+
+        const total = price * qty;
+
+        cart.push({ id, name, weight, qty, price, total });
+        displayCart();
+    }
+
+    function displayCart() {
+        const cartList = document.getElementById('cartList');
+        const totalAmountSpan = document.getElementById('totalAmount');
+        cartList.innerHTML = '';
+        let grandTotal = 0;
+
+        cart.forEach((item, index) => {
+            grandTotal += item.total;
+            cartList.innerHTML += `
+                <div class="cart-item">
+                    <p>${item.name} (${item.weight}kg × ${item.qty}) - ₹${item.total}</p>
+                    <button onclick="removeCartItem(${index})">Remove</button>
+                </div>`;
+        });
+
+        totalAmountSpan.textContent = grandTotal.toFixed(2);
+    }
+
+    function removeCartItem(index) {
+        cart.splice(index, 1);
+        displayCart();
+    }
+
+    function placeOrder() {
+        const address = document.getElementById('buyerAddress').value;
+        if (!address || cart.length === 0) {
+            alert('Please add items and enter delivery address.');
+            return;
+        }
+        alert('✅ Order placed!\n\nTotal: ₹' + document.getElementById('totalAmount').textContent + '\nAddress: ' + address);
+    }
+</script>
+
+</body>
+</html>
